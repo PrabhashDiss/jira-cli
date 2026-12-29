@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make install VERSION="v0.0.$GITHUB_RUN_NUMBER"
+        env:
+          GOBIN: ${{ github.workspace }}/dist
+      - run: tar -czf jira-linux-x86_64.tar.gz -C dist jira
+      - run: gh release create "v0.0.$GITHUB_RUN_NUMBER" jira-linux-x86_64.tar.gz --target "$GITHUB_SHA" --title "v0.0.$GITHUB_RUN_NUMBER" --notes "Built from $GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
